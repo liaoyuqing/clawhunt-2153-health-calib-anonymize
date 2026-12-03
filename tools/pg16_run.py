@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # tools/pg16_run.py: 在真实 PostgreSQL 16 上跑同一套抽取/扫描/审计流程，产出 PG16 证据。
 # 凭据只从环境变量读取（CALIB_PG16_HOST/PORT/USER/PASSWORD），绝不写进文件。
 from __future__ import annotations
@@ -51,7 +51,7 @@ def main():
     os.environ['CALIB_DSN'] = dsn
     os.environ['CALIB_SOURCE_DSN'] = dsn
     os.environ['CALIB_RUN_BY'] = 'pg16.admin@fictional-org'
-    os.environ['CALIB_PSEUDO_SALT'] = 'pg16-fictional-salt'
+    os.environ['CAL_PSEUDO_SALT'] = 'pg16-fictional-salt'
 
     import extract_health_snapshot as ex
     from calib.db import make_engine

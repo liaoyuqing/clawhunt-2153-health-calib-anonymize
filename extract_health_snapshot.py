@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # extract_health_snapshot.py: 从生产库抽月度健康分快照写入 calib schema。
-# 运行前置：设置 CALIB_DSN（calib_reader 只读角色连接串）与 CALIB_PSEUDO_SALT。
+# 运行前置：设置 CALIB_DSN（calib_reader 只读角色连接串）与 CAL_PSEUDO_SALT。
 from __future__ import annotations
 import argparse
 import datetime as dt

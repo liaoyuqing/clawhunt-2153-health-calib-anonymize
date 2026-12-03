@@ -7,4 +7,4 @@ kanon tier=1 generalization_events=12 min_bucket=6 all_ge_k=True
 audit_before=1 audit_after=2 delta=1
 dryrun_returncode=0 snapshot_before=40 snapshot_after=40
 RESULT: PASS
-ran_at=2026-12-04T01:48:56
+ran_at=2026-12-04T02:07:35

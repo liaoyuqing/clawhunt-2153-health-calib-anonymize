@@ -1,8 +1,8 @@
-# calib.config: 运行期配置，全部来自环境变量，绝不落盘。
+﻿# calib.config: 运行期配置，全部来自环境变量，绝不落盘。
 from __future__ import annotations
 import os
 
-SALT_ENV = 'CALIB_PSEUDO_SALT'
+SALT_ENV = 'CAL_PSEUDO_SALT'
 DSN_ENV = 'CALIB_DSN'
 SOURCE_DSN_ENV = 'CALIB_SOURCE_DSN'
 RUN_BY_ENV = 'CALIB_RUN_BY'

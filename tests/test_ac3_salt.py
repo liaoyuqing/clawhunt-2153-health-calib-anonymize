@@ -1,4 +1,4 @@
-import os
+﻿import os
 import subprocess
 import sys
 from pathlib import Path
@@ -15,9 +15,9 @@ def _base_env(dsn, with_salt):
     env['PYTHONPATH'] = str(ROOT)
     env.pop('CALIB_K', None)
     if with_salt:
-        env['CALIB_PSEUDO_SALT'] = 'unit-test-salt-not-a-secret'
+        env['CAL_PSEUDO_SALT'] = 'unit-test-salt-not-a-secret'
     else:
-        env.pop('CALIB_PSEUDO_SALT', None)
+        env.pop('CAL_PSEUDO_SALT', None)
     return env
 
 
@@ -28,7 +28,7 @@ def test_ac3_missing_salt_rejected(calib_env, tmp_path):
     print('returncode=%d' % proc.returncode)
     print('stderr_first_line=' + (proc.stderr.strip().splitlines() or [''])[0])
     assert proc.returncode != 0
-    assert 'CALIB_PSEUDO_SALT' in proc.stderr
+    assert 'CAL_PSEUDO_SALT' in proc.stderr
 
 
 def test_ac3_with_salt_runs(calib_env, tmp_path):

@@ -1,4 +1,4 @@
-# 健康分校准脱敏抽取（calib schema）
+﻿# 健康分校准脱敏抽取（calib schema）
 
 本仓库实现月度健康分快照的脱敏抽取：从生产库按白名单列读取，企业 id 用 HMAC-SHA256
 转为 `company_pid`，对 (site_code, industry_code, stage, membership_level) 做 k 匿名检查与泛化，
@@ -34,7 +34,7 @@ pip install -r requirements.txt
 | --- | --- |
 | `CALIB_DSN` | calib 目标库与抽取连接的 DSN（示例只用示意写法，真实值只从环境注入） |
 | `CALIB_SOURCE_DSN` | 只读来源 DSN（`calib_reader` 角色），缺省时回落到 `CALIB_DSN` |
-| `CALIB_PSEUDO_SALT` | HMAC 盐，**必填**；只读入内存，不落盘、不写日志 |
+| `CAL_PSEUDO_SALT` | HMAC 盐，**必填**；只读入内存，不落盘、不写日志 |
 | `CALIB_RUN_BY` | 运行人标识，写入审计 |
 | `CALIB_K` | k 匿名阈值，默认 5 |
 
@@ -84,10 +84,10 @@ python -m pytest -v
 - 反向对照：构造四个不同门类各 1 条（无法达标）时抛 `KanonError`。
 - 证据：`docs/checks/ac2-kanon.log`、`docs/checks/pytest-output.log`。
 
-### AC3 未设置 CALIB_PSEUDO_SALT 时拒绝运行
+### AC3 未设置 CAL_PSEUDO_SALT 时拒绝运行
 
-- 入口/输入：`python extract_health_snapshot.py`，环境无 `CALIB_PSEUDO_SALT`。
-- 预期：打印明确错误并退出码 2（非 0），stderr 含变量名 `CALIB_PSEUDO_SALT`。
+- 入口/输入：`python extract_health_snapshot.py`，环境无 `CAL_PSEUDO_SALT`。
+- 预期：打印明确错误并退出码 2（非 0），stderr 含变量名 `CAL_PSEUDO_SALT`。
 - 反向对照：设置盐后同一脚本不再因缺盐退出（`test_ac3_salt.py` 正向用例）。
 - 证据：`docs/checks/ac3-missing-salt.log`、`docs/checks/pytest-output.log`。
 

@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def calib_env(tmp_path, monkeypatch):
     dsn = 'sqlite:///' + str(db_file).replace('\\', '/')
     monkeypatch.setenv('CALIB_DSN', dsn)
     monkeypatch.setenv('CALIB_SOURCE_DSN', dsn)
-    monkeypatch.setenv('CALIB_PSEUDO_SALT', 'unit-test-salt-not-a-secret')
+    monkeypatch.setenv('CAL_PSEUDO_SALT', 'unit-test-salt-not-a-secret')
     monkeypatch.setenv('CALIB_RUN_BY', 'qa.bot')
     monkeypatch.delenv('CALIB_K', raising=False)
     return dsn

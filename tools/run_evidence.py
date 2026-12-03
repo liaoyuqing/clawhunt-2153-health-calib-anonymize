@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # tools/run_evidence.py: 一次性生成 docs/checks 下逐条 AC 证据日志（全虚构数据，本地 SQLite）。
 from __future__ import annotations
 import os
@@ -25,9 +25,9 @@ def base_env(dsn, with_salt=True):
     env['CALIB_RUN_BY'] = 'data.admin@fictional-org'
     env.pop('CALIB_K', None)
     if with_salt:
-        env['CALIB_PSEUDO_SALT'] = 'evidence-run-fictional-salt'
+        env['CAL_PSEUDO_SALT'] = 'evidence-run-fictional-salt'
     else:
-        env.pop('CALIB_PSEUDO_SALT', None)
+        env.pop('CAL_PSEUDO_SALT', None)
     return env
 
 
@@ -107,7 +107,7 @@ def main():
         ('AC1-反向', '塞入原值须命中', 'hits>0 RESULT: FAIL', '见 pytest test_ac1 反向对照 hits=1 FAIL', 'docs/checks/pytest-output.log'),
         ('AC2', 'k=3 泛化后全部 k>=5', 'min_bucket>=5 generalization_events>0', ac2.stdout.strip().replace(chr(10), '; '), 'docs/checks/ac2-kanon.log'),
         ('AC2-反向', '无法达标须报错', 'KanonError', '见 pytest test_ac2 反向对照', 'docs/checks/pytest-output.log'),
-        ('AC3', '缺 CALIB_PSEUDO_SALT 拒绝', 'returncode!=0 且 stderr 含变量名', 'returncode=%d' % ac3.returncode, 'docs/checks/ac3-missing-salt.log'),
+        ('AC3', '缺 CAL_PSEUDO_SALT 拒绝', 'returncode!=0 且 stderr 含变量名', 'returncode=%d' % ac3.returncode, 'docs/checks/ac3-missing-salt.log'),
         ('AC4', '每次运行审计 +1', 'delta==1 且字段齐全', 'delta=%d' % (after - before), 'docs/checks/ac4-audit.log'),
         ('dry-run', '不写库', 'snapshot 不变', '%d->%d' % (snap_before, snap_after), 'docs/checks/dryrun.log'),
     ]
