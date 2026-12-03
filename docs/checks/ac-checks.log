@@ -1,0 +1,13 @@
+# AC 状态证据表（实测值由 tools/run_evidence.py 现算）
+
+| AC | 状态项 | 期望值 | 实测值 | 证据文件 |
+| --- | --- | --- | --- | --- |
+| AC1 | 原始企业 id/企业名称扫描 | hits=0 RESULT: PASS | scan rc=0, scanned_columns=15 hits=0 RESULT: PASS | docs/checks/scan-output.log |
+| AC1-反向 | 塞入原值须命中 | hits>0 RESULT: FAIL | 见 pytest test_ac1 反向对照 hits=1 FAIL | docs/checks/pytest-output.log |
+| AC2 | k=3 泛化后全部 k>=5 | min_bucket>=5 generalization_events>0 | input_rows=12 tier=1 generalization_events=12 min_bucket=6 classes=2; all_classes_ge_k=True | docs/checks/ac2-kanon.log |
+| AC2-反向 | 无法达标须报错 | KanonError | 见 pytest test_ac2 反向对照 | docs/checks/pytest-output.log |
+| AC3 | 缺 CALIB_PSEUDO_SALT 拒绝 | returncode!=0 且 stderr 含变量名 | returncode=2 | docs/checks/ac3-missing-salt.log |
+| AC4 | 每次运行审计 +1 | delta==1 且字段齐全 | delta=1 | docs/checks/ac4-audit.log |
+| dry-run | 不写库 | snapshot 不变 | 40->40 | docs/checks/dryrun.log |
+
+generated_at=2026-12-04T01:49:54

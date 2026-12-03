@@ -1,0 +1,2 @@
+input_rows=12 tier=1 generalization_events=12 min_bucket=6 classes=2
+all_classes_ge_k=True

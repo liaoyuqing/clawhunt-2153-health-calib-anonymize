@@ -1,0 +1,3 @@
+audit_before=1 audit_after=2 delta=1
+rows=20 k_threshold=5 tier=0 generalization_events=0 min_bucket=5
+written=20 audit_id=e97f3283-7ebd-45b2-bc56-33b8a806c120

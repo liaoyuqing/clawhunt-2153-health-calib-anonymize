@@ -1,0 +1,10 @@
+PG16 version: PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+pgvector: vector 0.8.7
+dialect: postgresql
+extract_returncode=0
+scan_returncode=0
+kanon tier=1 generalization_events=12 min_bucket=6 all_ge_k=True
+audit_before=1 audit_after=2 delta=1
+dryrun_returncode=0 snapshot_before=40 snapshot_after=40
+RESULT: PASS
+ran_at=2026-12-04T01:48:56
