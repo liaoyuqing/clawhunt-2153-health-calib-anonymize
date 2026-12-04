@@ -1,0 +1,10 @@
+# calib_reader 只读角色实测（真实 PostgreSQL 16）
+role=calib_reader
+source_rows_visible=20
+insert_into_calib.company_snapshot -> ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction
+select_company_name -> InsufficientPrivilege: permission denied for table crm_company_source
+has_table_privilege(calib_reader, calib.company_snapshot, INSERT)=False
+has_table_privilege(calib_reader, calib.crm_company_source, INSERT)=False
+has_column_privilege(calib_reader, crm_company_source.company_id, SELECT)=True
+has_column_privilege(calib_reader, crm_company_source.company_name, SELECT)=False
+RESULT: PASS

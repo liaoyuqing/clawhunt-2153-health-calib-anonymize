@@ -1,3 +1,4 @@
 audit_before=1 audit_after=2 delta=1
+source_reader=sqlite
 rows=20 k_threshold=5 tier=0 generalization_events=0 min_bucket=5
-written=20 audit_id=503ec287-d2b4-42c3-8c59-ba57292cb45a
+written=20 audit_id=c2af8d1a-bbcb-404c-895e-f7454e07f510

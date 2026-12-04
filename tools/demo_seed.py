@@ -11,7 +11,7 @@ from tests.fixtures import BALANCED_COMBOS, make_rows, prepare_db
 from calib.config import read_dsn
 from calib.db import make_engine
 from sqlalchemy import MetaData, func, select
-from calib.schema import source_table, snapshot_table, audit_table
+from calib.schema import create_all, create_source_stub, source_table, snapshot_table, audit_table
 
 
 def counts(dsn):
@@ -32,8 +32,8 @@ def main():
     dsn = read_dsn()
     # 清空以便可重复运行（仅本地 SQLite 演示库）
     engine = make_engine(dsn)
-    from calib.schema import create_all
     create_all(engine)
+    create_source_stub(engine)
     md = MetaData()
     for maker in (snapshot_table, audit_table, source_table):
         t = maker(md, engine.dialect.name)

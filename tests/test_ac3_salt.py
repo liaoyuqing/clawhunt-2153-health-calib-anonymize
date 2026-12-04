@@ -1,4 +1,4 @@
-﻿import os
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +13,7 @@ def _base_env(dsn, with_salt):
     env['CALIB_SOURCE_DSN'] = dsn
     env['CALIB_RUN_BY'] = 'qa.bot'
     env['PYTHONPATH'] = str(ROOT)
+    env['PYTHONIOENCODING'] = 'utf-8'
     env.pop('CALIB_K', None)
     if with_salt:
         env['CAL_PSEUDO_SALT'] = 'unit-test-salt-not-a-secret'
@@ -24,6 +25,7 @@ def _base_env(dsn, with_salt):
 def test_ac3_missing_salt_rejected(calib_env, tmp_path):
     dsn = calib_env
     proc = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True,
+                          encoding='utf-8', errors='replace',
                           env=_base_env(dsn, with_salt=False), cwd=str(ROOT))
     print('returncode=%d' % proc.returncode)
     print('stderr_first_line=' + (proc.stderr.strip().splitlines() or [''])[0])
@@ -37,6 +39,7 @@ def test_ac3_with_salt_runs(calib_env, tmp_path):
     dsn = calib_env
     prepare_db(dsn, make_rows(BALANCED_COMBOS, per=5))
     proc = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True,
+                          encoding='utf-8', errors='replace',
                           env=_base_env(dsn, with_salt=True), cwd=str(ROOT))
     print('with-salt returncode=%d' % proc.returncode)
     assert proc.returncode == 0, proc.stderr

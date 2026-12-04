@@ -1,4 +1,5 @@
 dry_run_returncode=0
 snapshot_before=40 snapshot_after=40
+source_reader=sqlite
 rows=20 k_threshold=5 tier=0 generalization_events=0 min_bucket=5
 [DRY-RUN] 未写库；仅输出行数与 k 匿名检查结果

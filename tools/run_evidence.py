@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # tools/run_evidence.py: 一次性生成 docs/checks 下逐条 AC 证据日志（全虚构数据，本地 SQLite）。
 from __future__ import annotations
 import os
@@ -101,7 +101,49 @@ def main():
     (CHECKS / 'dryrun.log').write_text(dr_text, encoding='utf-8')
     print('[dryrun] snapshot %d->%d rc=%d' % (snap_before, snap_after, dr.returncode))
 
+
+    # 要求①：读源表连接为只读（本地 SQLite 证据；PG16 走 tools/pg16_run.py）
+    ro_code = (
+        'import sys; sys.path.insert(0, %r)\n' % str(ROOT) +
+        'from sqlalchemy import MetaData, func, select, text\n'
+        'from sqlalchemy.exc import DBAPIError\n'
+        'from calib.config import read_source_dsn\n'
+        'from calib.db import make_engine, read_only_connection\n'
+        'from calib.schema import source_table\n'
+        'eng = make_engine(read_source_dsn())\n'
+        'lines = []\n'
+        'try:\n'
+        '    with read_only_connection(eng) as c:\n'
+        '        n = int(c.execute(select(func.count()).select_from(source_table(MetaData(), eng.dialect.name))).scalar_one())\n'
+        '        qo = int(c.execute(text("PRAGMA query_only")).scalar_one())\n'
+        '        try:\n'
+        '            c.execute(text("INSERT INTO calib_crm_company_source (id) VALUES (\'00000000-0000-0000-0000-000000000000\')"))\n'
+        '            blocked = "NOT BLOCKED"\n'
+        '        except DBAPIError as exc:\n'
+        '            blocked = type(exc).__name__ + ": " + str(exc).strip().splitlines()[0][:120]\n'
+        '    lines.append("source_reader=sqlite")'
+        '\n'
+        '    lines.append("source_rows=%d" % n)'
+        '\n'
+        '    lines.append("pragma_query_only=%d" % qo)'
+        '\n'
+        '    lines.append("insert_blocked=" + blocked)'
+        '\n'
+        '    lines.append("RESULT: " + ("PASS" if (qo == 1 and "readonly" in blocked.lower()) else "FAIL"))'
+        '\n'
+        'except Exception as exc:\n'
+        '    lines.append("RESULT: FAIL " + repr(exc))\n'
+        'print("\\n".join(lines))\n'
+    )
+    ro = run(['-c', ro_code], env)
+    (CHECKS / 'readonly-role.log').write_text(ro.stdout + ro.stderr, encoding='utf-8')
+    print('[readonly] ' + ro.stdout.strip().replace(chr(10), ' | '))
+
     # 汇总状态表
+    pg16_log = CHECKS / 'pg16-readonly.log'
+    pg16_tail = '未运行（需真实 PG16：python tools/pg16_run.py）'
+    if pg16_log.exists():
+        pg16_tail = '; '.join(pg16_log.read_text(encoding='utf-8').strip().splitlines()[-4:])
     rows = [
         ('AC1', '原始企业 id/企业名称扫描', 'hits=0 RESULT: PASS', 'scan rc=%d, %s' % (scan.returncode, scan.stdout.strip().splitlines()[-1]), 'docs/checks/scan-output.log'),
         ('AC1-反向', '塞入原值须命中', 'hits>0 RESULT: FAIL', '见 pytest test_ac1 反向对照 hits=1 FAIL', 'docs/checks/pytest-output.log'),
@@ -110,6 +152,8 @@ def main():
         ('AC3', '缺 CAL_PSEUDO_SALT 拒绝', 'returncode!=0 且 stderr 含变量名', 'returncode=%d' % ac3.returncode, 'docs/checks/ac3-missing-salt.log'),
         ('AC4', '每次运行审计 +1', 'delta==1 且字段齐全', 'delta=%d' % (after - before), 'docs/checks/ac4-audit.log'),
         ('dry-run', '不写库', 'snapshot 不变', '%d->%d' % (snap_before, snap_after), 'docs/checks/dryrun.log'),
+        ('要求①', '读源表连接只读（calib_reader 专用 engine）', 'query_only=1 且写语句被拒', ro.stdout.strip().splitlines()[-1] if ro.stdout.strip() else 'FAIL', 'docs/checks/readonly-role.log'),
+        ('要求①-PG16', '真实 PG16 calib_reader 角色', 'INSERT 被拒且 company_name 列无权', pg16_tail, 'docs/checks/pg16-readonly.log'),
     ]
     lines = ['# AC 状态证据表（实测值由 tools/run_evidence.py 现算）', '',
              '| AC | 状态项 | 期望值 | 实测值 | 证据文件 |',

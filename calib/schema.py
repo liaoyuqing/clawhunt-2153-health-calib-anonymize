@@ -92,10 +92,21 @@ def ensure_schema(engine) -> None:
 
 
 def create_all(engine) -> None:
+    '''只建 calib schema 与两张目标表（写库角色执行）。
+
+    源表不在这里建：它是 S2-CRM 的上游表，由 CRM 建表后授给 calib_reader 只读；
+    抽取进程的写库连接不应触碰源表 DDL（上一版把源表建表和读源表都挂在同一连接上）。'''
     dialect = engine.dialect.name
     ensure_schema(engine)
     md = MetaData()
     snapshot_table(md, dialect)
     audit_table(md, dialect)
-    source_table(md, dialect)
+    md.create_all(engine)
+
+
+def create_source_stub(engine) -> None:
+    '''仅本地演示与测试用：建 CRM 源表桩并造数（生产由 S2-CRM 建表）。'''
+    ensure_schema(engine)
+    md = MetaData()
+    source_table(md, engine.dialect.name)
     md.create_all(engine)

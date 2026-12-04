@@ -1,19 +1,19 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # extract_health_snapshot.py: 从生产库抽月度健康分快照写入 calib schema。
-# 运行前置：设置 CALIB_DSN（calib_reader 只读角色连接串）与 CAL_PSEUDO_SALT。
+# 运行前置：CALIB_DSN（写库角色，建 calib 目标表 + 写快照/审计）、
+#           CALIB_SOURCE_DSN（calib_reader 只读角色，仅 SELECT 源表）、CAL_PSEUDO_SALT。
 from __future__ import annotations
 import argparse
 import datetime as dt
-import hashlib
 import sys
 import uuid
 
-from sqlalchemy import MetaData, select
+from sqlalchemy import MetaData, select, text
 
 from calib.config import (
     MissingSaltError, read_salt, read_dsn, read_source_dsn, read_run_by, read_k,
 )
-from calib.db import make_engine
+from calib.db import make_engine, read_only_connection
 from calib.schema import snapshot_table, source_table, create_all
 from calib.anonymize import pseudonymize, kanon_check, KanonError
 from calib.audit import write_audit
@@ -33,14 +33,24 @@ def score_band(score: int) -> str:
     return 'C'
 
 
-def fetch_source_rows(engine) -> list[dict]:
-    dialect = engine.dialect.name
+def fetch_source_rows(source_engine) -> list[dict]:
+    '''只读连接读源表：engine 来自 CALIB_SOURCE_DSN（calib_reader）。
+    连接进只读事务，任何写语句都会被数据库拒绝；语句本身只 SELECT 白名单列。'''
+    dialect = source_engine.dialect.name
     md = MetaData()
     src = source_table(md, dialect)
     cols = [src.c[c] for c in WHITELIST_COLUMNS]
-    with engine.connect() as conn:
+    with read_only_connection(source_engine) as conn:
         rows = conn.execute(select(*cols)).mappings().all()
     return [dict(r) for r in rows]
+
+
+def reader_identity(source_engine) -> str:
+    '''返回源表读取连接实际使用的数据库角色，用于证明读源表走的是 calib_reader。'''
+    if source_engine.dialect.name != 'postgresql':
+        return 'sqlite'
+    with read_only_connection(source_engine) as conn:
+        return str(conn.execute(text('SELECT current_user')).scalar_one())
 
 
 def build_snapshot_rows(raw_rows: list[dict], salt: bytes, run_by: str, k: int):
@@ -115,10 +125,17 @@ def main(argv=None) -> int:
 
     run_by = read_run_by()
     k = read_k()
+    # 两个独立 engine：写库用 CALIB_DSN，读源表只用 CALIB_SOURCE_DSN（calib_reader 只读）。
     engine = make_engine(dsn)
+    source_engine = make_engine(source_dsn)
     create_all(engine)
 
-    raw_rows = fetch_source_rows(engine)
+    # 读源表实际使用的数据库角色：PG 上应打印 calib_reader。
+    print('source_reader=%s' % reader_identity(source_engine))
+    try:
+        raw_rows = fetch_source_rows(source_engine)
+    finally:
+        source_engine.dispose()
     cutoff = resolve_cutoff(raw_rows, args.data_cutoff)
 
     try:

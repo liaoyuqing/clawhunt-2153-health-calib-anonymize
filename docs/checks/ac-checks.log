@@ -9,5 +9,7 @@
 | AC3 | 缺 CAL_PSEUDO_SALT 拒绝 | returncode!=0 且 stderr 含变量名 | returncode=2 | docs/checks/ac3-missing-salt.log |
 | AC4 | 每次运行审计 +1 | delta==1 且字段齐全 | delta=1 | docs/checks/ac4-audit.log |
 | dry-run | 不写库 | snapshot 不变 | 40->40 | docs/checks/dryrun.log |
+| 要求① | 读源表连接只读（calib_reader 专用 engine） | query_only=1 且写语句被拒 | RESULT: PASS | docs/checks/readonly-role.log |
+| 要求①-PG16 | 真实 PG16 calib_reader 角色 | INSERT 被拒且 company_name 列无权 | has_table_privilege(calib_reader, calib.crm_company_source, INSERT)=False; has_column_privilege(calib_reader, crm_company_source.company_id, SELECT)=True; has_column_privilege(calib_reader, crm_company_source.company_name, SELECT)=False; RESULT: PASS | docs/checks/pg16-readonly.log |
 
-generated_at=2026-12-04T02:06:20
+generated_at=2026-12-04T23:06:20

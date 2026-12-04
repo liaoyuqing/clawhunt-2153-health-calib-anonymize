@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # tools/scan_raw_fields.py: 从 calib schema 全表逐列扫描，验证抽取结果不含原始企业 id 与企业名称。
 # 支持反向对照：人为塞入一条原值后必须命中且 exit 非 0。
+# 说明：本扫描是审计动作，由数据管理员用管理连接（CALIB_DSN）读取源表原值作黑名单；
+#       抽取进程的读源表连接仍是 CALIB_SOURCE_DSN（calib_reader，只读白名单列）。
 from __future__ import annotations
 import argparse
 import os
@@ -11,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sqlalchemy import MetaData, select
 
-from calib.config import read_dsn, read_source_dsn
+from calib.config import read_dsn
 from calib.db import make_engine
 from calib.schema import snapshot_table, source_table
 
@@ -64,7 +66,7 @@ def scan(engine, forbidden_tokens: list[str]):
 
 def run_scan(log_path: str | None = None) -> int:
     engine = make_engine(read_dsn())
-    tokens = collect_forbidden_tokens(make_engine(read_source_dsn()))
+    tokens = collect_forbidden_tokens(engine)
     scanned_columns, hits, forbidden_cols_hit, hit_detail = scan(engine, tokens)
     ok = (hits == 0 and not forbidden_cols_hit)
     lines = []

@@ -5,7 +5,7 @@ import uuid
 
 from sqlalchemy import MetaData
 
-from calib.schema import source_table, create_all
+from calib.schema import source_table, create_all, create_source_stub
 from calib.db import make_engine
 
 BASE_TS = dt.datetime(2026, 1, 1, 0, 0, 0)
@@ -46,14 +46,23 @@ def make_rows(combos, per=5, base_score=70):
     return rows
 
 
-def prepare_db(dsn, rows):
+def seed_source(dsn, rows):
+    '''只建源表桩并写入虚构样例（本地演示/测试用；生产由 S2-CRM 建表并授权）。'''
     engine = make_engine(dsn)
-    create_all(engine)
+    create_source_stub(engine)
     md = MetaData()
     src = source_table(md, engine.dialect.name)
-    with engine.begin() as conn:
-        if rows:
+    if rows:
+        with engine.begin() as conn:
             conn.execute(src.insert(), rows)
+    return engine
+
+
+def prepare_db(dsn, rows):
+    '''目标 schema/表由写库连接建；源表桩与样例数据单独造。'''
+    engine = make_engine(dsn)
+    create_all(engine)
+    seed_source(dsn, rows)
     return engine
 
 # 基线：每个组合恰好 5 条，tier0 即可满足 k>=5

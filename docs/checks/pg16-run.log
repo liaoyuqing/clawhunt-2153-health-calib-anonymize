@@ -1,10 +1,14 @@
-PG16 version: PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
-pgvector: vector 0.8.7
-dialect: postgresql
+PG16 version: PostgreSQL 16.16
+pgvector: 0.8.7
+grants_applied=sql/calib_reader_grants.sql (statement text executed verbatim)
 extract_returncode=0
+extract_stdout=source_reader=calib_reader | rows=20 k_threshold=5 tier=0 generalization_events=0 min_bucket=5 | written=20 audit_id=1f90ce3d-b434-4e27-bd80-3ef6fe3784f9
+snapshot_rows=20 audit_rows=1
+reader_role=calib_reader
 scan_returncode=0
 kanon tier=1 generalization_events=12 min_bucket=6 all_ge_k=True
-audit_before=1 audit_after=2 delta=1
+second_extract_returncode=0 audit_before=1 audit_after=2 delta=1
 dryrun_returncode=0 snapshot_before=40 snapshot_after=40
+pytest_readonly_returncode=0 tail=.....                                                                    [100%]
 RESULT: PASS
-ran_at=2026-12-04T02:07:35
+ran_at=2026-12-04T23:04:14

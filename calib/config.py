@@ -1,4 +1,4 @@
-﻿# calib.config: 运行期配置，全部来自环境变量，绝不落盘。
+# calib.config: 运行期配置，全部来自环境变量，绝不落盘。
 from __future__ import annotations
 import os
 
@@ -31,7 +31,17 @@ def read_dsn() -> str:
 
 
 def read_source_dsn() -> str:
-    return os.environ.get(SOURCE_DSN_ENV) or read_dsn()
+    '''源表读取专用连接串（calib_reader 只读角色）。
+
+    必须显式配置，不回落到 CALIB_DSN：否则写角色会被顺手用于读源表，
+    要求①的只读角色就等于没生效（上一版的实际缺陷）。'''
+    dsn = os.environ.get(SOURCE_DSN_ENV)
+    if not dsn:
+        raise RuntimeError(
+            '环境变量 ' + SOURCE_DSN_ENV + ' 未设置：源表读取必须使用 calib_reader 只读角色连接串，'
+            '不允许回落到 ' + DSN_ENV + '（拒绝以写角色读源表）'
+        )
+    return dsn
 
 
 def read_run_by() -> str:

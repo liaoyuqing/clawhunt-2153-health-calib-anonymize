@@ -1,0 +1,5 @@
+source_reader=sqlite
+source_rows=20
+pragma_query_only=1
+insert_blocked=OperationalError: (sqlite3.OperationalError) attempt to write a readonly database
+RESULT: PASS
